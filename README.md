@@ -8,5 +8,5 @@ A privacy-first women empowerment platform that simplifies access to government 
 | S.No | Name | GitHub ID |
 |---|---|---|
 | 1 | R SAMYUKTHA VARSHINI | @Samcse19 |
-| 2 | CHERLIN M ANNLET | @Cherlin-739 |
+| 2 | CHERLIN M ANNLET | @25ec028 |
 | 3 | GIRIJADEVI V | @Ri-250508 |
