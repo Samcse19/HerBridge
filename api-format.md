@@ -60,3 +60,45 @@
 
 
 - Both requests take the profile as input
+
+  ## Tracker
+
+GET /tracker returns:
+
+```json
+{
+  "items": [
+    {"scheme_id": "s01", "status": "documents_pending"}
+  ]
+}
+```
+
+POST /tracker takes one item:
+
+```json
+{"scheme_id": "s01", "status": "applied"}
+
+```
+
+- status: "planning", "documents_pending", "ready_to_apply", "applied", "awaiting_response", "approved", "rejected"
+
+## Documents
+
+POST /documents takes:
+
+```json
+{"name": "Aadhaar", "collected": true}
+```
+
+## Delete data
+
+DELETE /my-data takes nothing and returns:
+
+
+```json
+{"deleted": true}
+```
+
+## Note
+
+- One demo user only, no login
