@@ -23,3 +23,40 @@
 - ration_card: "PHH", "AAY", "other", "none"
 - has_disability, is_shg_member, has_bank_account: true or false
 - life_events: list with "widowed", "starting_business", or empty []
+
+  ## POST /match (backend returns this)
+
+```json
+{
+  "results": [
+    {
+      "scheme_id": "s01",
+      "name": "Sample Widow Pension",
+      "type": "welfare",
+      "status": "potentially_eligible",
+      "passed": ["age", "state"],
+      "failed": [],
+      "missing": ["widow_certificate"],
+      "documents": ["Aadhaar", "Ration card", "Death certificate"]
+    }
+  ]
+
+}
+```
+
+- type: "welfare", "grant", "subsidy", "loan"
+- status: "eligible", "potentially_eligible", "ineligible", "insufficient_info"
+
+## POST /roadmap (backend returns this)
+
+```json
+{
+  "steps": [
+    {"order": 1, "title": "Open a bank account", "scheme_id": null, "done": false},
+    {"order": 2, "title": "Apply for widow pension", "scheme_id": "s01", "done": false}
+  ]
+}
+```
+
+
+- Both requests take the profile as input
