@@ -76,6 +76,41 @@ SCHEMES = [
            benefit_note="Subsidy of 25% (urban) or 35% (rural) of project cost. The amount depends on your project, so it is not added to your total."),
 ]
 
+# Indicative checklists. Items with "doc" tick themselves when that document is uploaded.
+CHECKLISTS = {
+    "widowed": {
+        "title": "Widow pension and legal heir checklist",
+        "items": [
+            {"title": "Aadhaar", "doc": "Aadhaar"},
+            {"title": "Ration card", "doc": "Ration card"},
+            {"title": "Bank passbook", "doc": "Bank passbook"},
+            {"title": "Death certificate", "doc": "Death certificate"},
+            {"title": "Ask the local revenue office whether a legal heir certificate is needed"},
+            {"title": "Ask the office about the destitute status conditions"},
+        ],
+    },
+    "starting_business": {
+        "title": "Starting a business checklist",
+        "items": [
+            {"title": "Aadhaar", "doc": "Aadhaar"},
+            {"title": "Bank passbook", "doc": "Bank passbook"},
+            {"title": "PAN card", "doc": "PAN card"},
+            {"title": "Project report", "doc": "Project report"},
+            {"title": "Write a simple business plan: what you will make, what it costs, who will buy it"},
+            {"title": "Ask your lender about fees and interest"},
+        ],
+    },
+    "bank_account": {
+        "title": "Opening a bank account checklist",
+        "items": [
+            {"title": "Aadhaar", "doc": "Aadhaar"},
+            {"title": "Keep a passport-size photo ready"},
+            {"title": "Visit your nearest bank branch and ask for a zero-balance basic savings account"},
+            {"title": "Ask the bank to link your Aadhaar and mobile number to the account"},
+        ],
+    },
+}
+
 STATUSES = ["planning", "documents_pending", "ready_to_apply", "applied",
             "awaiting_response", "approved", "rejected"]
 tracker, documents = {}, {}
@@ -178,6 +213,44 @@ def roadmap(p: Profile):
             other.append({"name": s["name"], "note": s.get("benefit_note", "")})
     return {"steps": steps, "skipped": skipped, "counted": counted, "other": other,
             "yearly_total": sum(c["yearly"] for c in counted)}
+
+@app.post("/checklists")
+def checklists(p: Profile):
+    have = {row[0] for row in run("SELECT doc FROM files")}
+    events = [e for e in ("widowed", "starting_business") if e in p.life_events]
+    if not p.has_bank_account:
+        events.append("bank_account")
+    out = []
+    for e in events:
+        c = CHECKLISTS[e]
+        out.append({"event": e, "title": c["title"],
+                    "items": [{"title": i["title"], "doc": i.get("doc"),
+                               "done": bool(i.get("doc")) and i["doc"] in have}
+                              for i in c["items"]]})
+    return {"checklists": out}
+
+# Not a credit score. A plain checklist with visible rules.
+# It never changes which welfare schemes a person matches.
+@app.post("/loan-readiness")
+def loan_readiness(p: Profile):
+    have = {row[0] for row in run("SELECT doc FROM files")}
+    items = [
+        {"title": "I have a bank account", "ready": p.has_bank_account,
+         "tip": "Open a bank account first."},
+        {"title": "Aadhaar uploaded", "ready": "Aadhaar" in have,
+         "tip": "Upload your Aadhaar in the documents section."},
+        {"title": "Bank passbook uploaded", "ready": "Bank passbook" in have,
+         "tip": "Upload your bank passbook in the documents section."},
+        {"title": "Yearly income entered", "ready": p.annual_income is not None,
+         "tip": "Enter your yearly income above."},
+        {"title": "I have written a simple business plan", "ready": False, "self": True,
+         "tip": "Write what you will make, what it costs and who will buy it."},
+        {"title": "I have asked the lender about fees and interest", "ready": False, "self": True,
+         "tip": "Ask your lender what fees and interest you will pay."},
+        {"title": "Member of a self-help group (optional)", "ready": p.is_shg_member,
+         "optional": True, "tip": "Ask your lender whether this helps."},
+    ]
+    return {"items": items}
 
 @app.get("/tracker")
 def get_tracker():
