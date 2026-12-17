@@ -1,9 +1,11 @@
-from concurrent.futures import ThreadPoolExecutor
-from deep_translator import GoogleTranslator
+import json
+from pathlib import Path
+
 from pydantic import BaseModel
 from main import app
 
-cache = {}
+SAVED = Path(__file__).with_name("translations.json")
+MISSING = Path(__file__).with_name("missing.txt")
 
 
 class TranslateRequest(BaseModel):
@@ -11,13 +13,13 @@ class TranslateRequest(BaseModel):
     texts: list[str]
 
 
-def one(lang, text):
-    if (lang, text) not in cache:
-        cache[(lang, text)] = GoogleTranslator(source="en", target=lang).translate(text) or text
-    return cache[(lang, text)]
-
-
 @app.post("/translate")
 def translate(r: TranslateRequest):
-    with ThreadPoolExecutor(8) as pool:
-        return {"texts": list(pool.map(lambda t: one(r.lang, t), r.texts))}
+    data = json.loads(SAVED.read_text(encoding="utf-8")) if SAVED.exists() else {}
+    known = data.get(r.lang, {})
+    lines = set(MISSING.read_text(encoding="utf-8").splitlines()) if MISSING.exists() else set()
+    for t in dict.fromkeys(r.texts):
+        if t not in known:
+            lines.add(json.dumps(t, ensure_ascii=False))
+    MISSING.write_text("\n".join(sorted(lines)), encoding="utf-8")
+    return {"texts": [known.get(t, t) for t in r.texts]}
