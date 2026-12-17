@@ -15,6 +15,7 @@ export default function LanguagePicker() {
     const known = (cache[lang] ||= {});
     let timer, active = true;
 
+
     const apply = async () => {
       const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
       const items = [];
@@ -30,9 +31,10 @@ export default function LanguagePicker() {
         if (parent.tagName === "OPTION" && !parent.hasAttribute("value"))
           parent.setAttribute("value", r.en);
         items.push([node, r]);
+
       }
       const need = lang === "en" ? [] : [...new Set(items.map(([, r]) => r.en.trim())
-        .filter((t) => /[a-z]/i.test(t) && !known[t]))];
+        .filter((t) => /[a-z]/i.test(t) && !/[\u0B80-\u0BFF]/.test(t) && !known[t]))];
       if (need.length) {
         try {
           const res = await fetch("http://localhost:8000/translate", { method: "POST",
@@ -46,6 +48,7 @@ export default function LanguagePicker() {
           if (active) setFailed(true);
         }
       }
+
       if (!active) return;
       items.forEach(([node, r]) => {
         if (node.nodeValue !== r.shown) return;
@@ -62,6 +65,7 @@ export default function LanguagePicker() {
     });
     observer.observe(root, { childList: true, subtree: true, characterData: true });
     apply();
+
     return () => { active = false; clearTimeout(timer); observer.disconnect(); };
   }, [lang]);
 
