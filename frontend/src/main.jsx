@@ -2,6 +2,7 @@ import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import Vault from "./Vault.jsx";
+import LanguagePicker from "./i18n.jsx";
 import "./index.css";
 
 function Lock() {
@@ -34,10 +35,15 @@ function Lock() {
         onChange={(e) => setPin(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && submit()} />{" "}
       <button onClick={submit}>Continue</button>
-      <p>Privacy: uploaded documents are saved in this demo's database. Use sample files only. You can remove them with "Delete my data".</p>
+      <p>Privacy: uploaded documents are saved in this demo's database. Screen text is sent to Google for translation. Use sample data only.</p>
       <button onClick={() => location.replace("https://www.google.com")}>Quick Exit</button>
     </main>
   );
 }
 
-createRoot(document.getElementById("root")).render(<Lock />);
+createRoot(document.getElementById("root")).render(
+  <>
+    <Lock />
+    <LanguagePicker />
+  </>
+);
