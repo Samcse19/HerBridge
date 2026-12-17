@@ -1,122 +1,54 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
 
-function App() {
-  const [count, setCount] = useState(0)
+const MOCK = [{ scheme_id: "s01", name: "Sample Widow Pension",
+  status: "potentially_eligible", documents: ["Aadhaar", "Ration card"] }];
+
+const MOCK_STEPS = [
+  { order: 1, title: "Open a bank account" },
+  { order: 2, title: "Apply for Sample Widow Pension" },
+];
+
+export default function App() {
+  const [p, setP] = useState({ age: 34, state: "Tamil Nadu", annual_income: 96000,
+    ration_card: "PHH", has_disability: false, is_shg_member: true,
+    has_bank_account: false, life_events: ["widowed"] });
+  const [results, setResults] = useState([]);
+  const [steps, setSteps] = useState([]);
+
+  const set = (key, value) => setP({ ...p, [key]: value });
+  const toggle = (e) => set("life_events", p.life_events.includes(e)
+    ? p.life_events.filter((x) => x !== e) : [...p.life_events, e]);
+  const check = (label, checked, onChange) => (
+    <p><label><input type="checkbox" checked={checked} onChange={onChange} /> {label}</label></p>
+  );
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main style={{ maxWidth: 500, margin: "auto", padding: 16, fontFamily: "sans-serif" }}>
+      <h1>HerBridge</h1>
+      <p>Age <input type="number" value={p.age}
+        onChange={(e) => set("age", Number(e.target.value))} /></p>
+      <p>Yearly income <input type="number" value={p.annual_income ?? ""}
+        onChange={(e) => set("annual_income", e.target.value === "" ? null : Number(e.target.value))} /></p>
+      <p>Ration card <select value={p.ration_card} onChange={(e) => set("ration_card", e.target.value)}>
+        {["PHH", "AAY", "other", "none"].map((x) => <option key={x}>{x}</option>)}
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      </select></p>
+      {check("Disability", p.has_disability, () => set("has_disability", !p.has_disability))}
+      {check("SHG member", p.is_shg_member, () => set("is_shg_member", !p.is_shg_member))}
+      {check("Has bank account", p.has_bank_account, () => set("has_bank_account", !p.has_bank_account))}
+      {check("Widowed", p.life_events.includes("widowed"), () => toggle("widowed"))}
+      {check("Starting a business", p.life_events.includes("starting_business"), () => toggle("starting_business"))}
+      <button onClick={() => { setResults(MOCK); setSteps(MOCK_STEPS); }}>Find schemes</button>
+      {results.map((r) => (
+        <div key={r.scheme_id}>
+          <h3>{r.name}</h3>
+          <p>{r.status}</p>
+          <p>Documents: {r.documents.join(", ")}</p>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      ))}
+      {steps.length > 0 && <h2>Your roadmap</h2>}
+      {steps.map((s) => <p key={s.order}>{s.order}. {s.title}</p>)}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    </main>
+  );
 }
-
-export default App
