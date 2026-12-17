@@ -14,6 +14,7 @@ export default function App() {
   const [error, setError] = useState("");
   const sent = useRef(new Set());
 
+
   useEffect(() => {
     fetch(`${API}/files`).then((r) => r.json())
       .then((d) => setFiles(Object.fromEntries(Object.entries(d.files)
@@ -30,6 +31,7 @@ export default function App() {
       body.append("file", f.file);
       try {
         const r = await fetch(`${API}/files`, { method: "POST", body });
+
         if (!r.ok) throw new Error();
       } catch {
         setError(`Could not save ${doc}`);
@@ -46,6 +48,7 @@ export default function App() {
   const find = async () => {
     try {
       const match = await post("/match");
+
       const roadmap = await post("/roadmap");
       setResults(match.results.filter((r) => r.status !== "ineligible"));
       setSteps(roadmap.steps);
@@ -62,6 +65,7 @@ export default function App() {
   const set = (key, value) => setP({ ...p, [key]: value });
   const toggle = (e) => set("life_events", p.life_events.includes(e)
     ? p.life_events.filter((x) => x !== e) : [...p.life_events, e]);
+
   const check = (label, checked, onChange) => (
     <p><label><input type="checkbox" checked={checked} onChange={onChange} /> {label}</label></p>
   );
@@ -78,6 +82,7 @@ export default function App() {
       <p>Age <input type="number" value={p.age}
         onChange={(e) => set("age", Number(e.target.value))} /></p>
       <p>Yearly income <input type="number" value={p.annual_income ?? ""}
+
         onChange={(e) => set("annual_income", e.target.value === "" ? null : Number(e.target.value))} /></p>
       {select("Ration card", "ration_card", ["PHH", "AAY", "other", "none"])}
       {select("Marital status", "marital_status", ["married", "unmarried", "widowed", "deserted"])}
@@ -94,6 +99,7 @@ export default function App() {
         </>
       )}
 
+
       <button onClick={find}>Find schemes</button>
       {error && <p style={{ color: "red" }}>{error}</p>}
       {searched && results.length === 0 && <p>No matching schemes.</p>}
@@ -109,6 +115,7 @@ export default function App() {
 
       {steps.length > 0 && <h2>Your roadmap</h2>}
       {steps.map((s) => <p key={s.order}>{s.order}. {s.title}</p>)}
+
 
       {needed.length > 0 && (
         <>

@@ -1,13 +1,20 @@
 import { useState, useEffect } from "react";
 
 const API = "http://localhost:8000";
-const SCHEMES = { s01: "Sample Widow Pension", s02: "Sample Business Loan" };
+const SCHEMES = {
+  s01: "Destitute Widow Pension (Tamil Nadu)", s02: "PM Mudra Loan - Shishu",
+  s03: "Indira Gandhi National Widow Pension", s04: "Differently Abled Pension (Tamil Nadu)",
+  s05: "Indira Gandhi National Disability Pension", s06: "Magalir Urimai Thittam",
+  s07: "Pension for Unmarried Women (50+)", s08: "Deserted Wives Pension",
+  s09: "Old Age Pension (IGNOAPS)",
+};
 const STATUSES = ["planning", "documents_pending", "ready_to_apply", "applied",
   "awaiting_response", "approved", "rejected"];
 const DBT = ["I have a bank account", "Aadhaar is linked to my bank account",
   "My mobile number is linked to my bank account"];
 
 export default function Vault() {
+
   const [status, setStatus] = useState({});
   const [dbt, setDbt] = useState({});
   const [name, setName] = useState("");
@@ -24,6 +31,7 @@ export default function Vault() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scheme_id, status: value }) });
       load(await r.json());
+
     } catch { alert("Could not save"); }
   };
 
@@ -39,6 +47,7 @@ export default function Vault() {
     await fetch(`${API}/my-data`, { method: "DELETE" });
     location.reload();
   };
+
 
   return (
     <section style={{ maxWidth: 500, margin: "auto", padding: 16, fontFamily: "sans-serif" }}>
@@ -56,6 +65,7 @@ export default function Vault() {
 
       <h2>DBT readiness (self-check)</h2>
       {DBT.map((q) => (
+
         <p key={q}><label><input type="checkbox" checked={!!dbt[q]}
           onChange={() => setDbt({ ...dbt, [q]: !dbt[q] })} /> {q}</label></p>
       ))}
