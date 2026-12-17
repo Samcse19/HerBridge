@@ -14,8 +14,12 @@ function fill(el, value) {
 }
 
 const button = document.createElement("button");
+
 button.textContent = LABEL;
-button.style.cssText = "position:fixed;left:10px;bottom:10px;z-index:9999;padding:10px 16px;";
+button.lang = "ta";
+button.setAttribute("translate", "no");
+button.style.cssText = "position:fixed;left:10px;bottom:10px;z-index:9999;padding:10px 16px;" +
+  "font-family:'Nirmala UI','Noto Sans Tamil','Latha',system-ui,sans-serif;";
 document.body.appendChild(button);
 
 button.onclick = () => {
@@ -27,6 +31,7 @@ button.onclick = () => {
   listener.onresult = (e) => {
     let text = e.results[0][0].transcript;
     if (target.type === "number") {
+
       text = text.replace(/\D/g, "");
       if (!text) return alert("எண்ணை மீண்டும் சொல்லவும்");
     }

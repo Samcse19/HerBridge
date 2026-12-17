@@ -35,7 +35,7 @@ function Lock() {
         onChange={(e) => setPin(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && submit()} />{" "}
       <button onClick={submit}>Continue</button>
-      <p>Privacy: uploaded documents are saved in this demo's database. Screen text is sent to Google for translation. Use sample data only.</p>
+      <p>Privacy: uploaded documents are saved in this demo's database. Voice typing sends your speech to your browser's speech service. Use sample data only.</p>
       <button onClick={() => location.replace("https://www.google.com")}>Quick Exit</button>
     </main>
   );
