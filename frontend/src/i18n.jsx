@@ -1,9 +1,6 @@
 import { useState, useEffect } from "react";
 
-const LANGS = { en: "English", as: "অসমীয়া", bn: "বাংলা", doi: "डोगरी", gu: "ગુજરાતી",
-  hi: "हिन्दी", kn: "ಕನ್ನಡ", gom: "कोंकणी", mai: "मैथिली", ml: "മലയാളം",
-  "mni-Mtei": "ꯃꯩꯇꯩꯂꯣꯟ", mr: "मराठी", ne: "नेपाली", or: "ଓଡ଼ିଆ", pa: "ਪੰਜਾਬੀ",
-  sa: "संस्कृतम्", sd: "سنڌي", ta: "தமிழ்", te: "తెలుగు", ur: "اردو" };
+const LANGS = { en: "English", ta: "தமிழ்" };
 
 const store = new WeakMap();
 const cache = {};
