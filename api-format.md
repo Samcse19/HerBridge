@@ -1,138 +1,95 @@
-# HerBridge API format
+# HerBridge API
 
-## Profile (frontend sends this)
+Backend: FastAPI, runs on http://localhost:8000. Interactive test page: /docs.
+All request bodies are JSON unless stated.
 
-```json
-{
-  "age": 34,
-  "state": "Tamil Nadu",
-  "annual_income": 96000,
-  "ration_card": "PHH",
-  "has_disability": false,
-  "is_shg_member": true,
-  "has_bank_account": false,
-  "life_events": ["widowed", "starting_business"]
-}
-```
+## Profile (used by /match, /roadmap, /checklists, /loan-readiness)
 
-## Allowed values
+| Field | Type | Notes |
+|---|---|---|
+| age | number | |
+| state | string | "Tamil Nadu" is the demo state |
+| annual_income | number or null | rupees per year |
+| ration_card | string | PHH, AAY, other, none (collected, no rule uses it yet) |
+| has_disability | true/false | |
+| is_shg_member | true/false | only shown as an optional line in loan readiness |
+| has_bank_account | true/false | |
+| marital_status | string | married, unmarried, widowed, deserted |
+| life_events | list of strings | widowed, starting_business |
 
-- age: whole number
-- state: "Tamil Nadu" (demo only)
-- annual_income: rupees per year, no commas
-- ration_card: "PHH", "AAY", "other", "none"
-- has_disability, is_shg_member, has_bank_account: true or false
-- life_events: list with "widowed", "starting_business", or empty []
+## Endpoints
 
-  ## POST /match (backend returns this)
+GET /
+- Health message: {"message": "HerBridge backend is running"}
 
-```json
-{
-  "results": [
-    {
-      "scheme_id": "s01",
-      "name": "Sample Widow Pension",
-      "type": "welfare",
-      "status": "potentially_eligible",
-      "passed": ["age", "state"],
-      "failed": [],
-      "missing": ["widow_certificate"],
-      "documents": ["Aadhaar", "Ration card", "Death certificate"]
-    }
-  ]
+POST /match
+- Body: Profile
+- Returns: results[] with scheme_id, name, type (welfare, loan, subsidy), status,
+  passed[], failed[], missing[] (conditions "to verify"), documents[], fee,
+  monthly (rupees per month or null), benefit_note, source, checked
+- status values: potentially_eligible, ineligible, insufficient_info
+  ("eligible" is never returned, because we cannot verify every condition)
 
-}
-```
+POST /roadmap
+- Body: Profile
+- Returns:
+  - steps[]: order, title, scheme_id, done (bank account first, then missing
+    documents, then applications, highest monthly benefit first)
+  - skipped[]: name, with (schemes dropped because they cannot be combined)
+  - counted[]: name, monthly, yearly (added to the total)
+  - other[]: name, note (loans and subsidies, not added to the total)
+  - yearly_total: sum of counted yearly amounts
 
-- type: "welfare", "grant", "subsidy", "loan"
-- status: "eligible", "potentially_eligible", "ineligible", "insufficient_info"
+POST /checklists
+- Body: Profile
+- Returns: checklists[] with event, title, items[] (title, doc, done)
+- Items with a doc tick themselves when that document is uploaded.
+- The bank_account checklist appears only when has_bank_account is false.
+- Lists are indicative, not official.
 
-## POST /roadmap (backend returns this)
+POST /loan-readiness
+- Body: Profile
+- Returns: items[] with title, ready, tip, and optionally self (user ticks it)
+  or optional (not counted)
+- A plain checklist, not a credit score. It never changes scheme matching.
 
-```json
-{
-  "steps": [
-    {"order": 1, "title": "Open a bank account", "scheme_id": null, "done": false},
-    {"order": 2, "title": "Apply for widow pension", "scheme_id": "s01", "done": false}
-  ]
-}
-```
+GET /tracker
+- Returns: items[] with scheme_id, status
 
+POST /tracker
+- Body: {"scheme_id": "s01", "status": "applied"}
+- Status values: planning, documents_pending, ready_to_apply, applied,
+  awaiting_response, approved, rejected
+- Unknown status values are ignored. Returns the same as GET /tracker.
+- The tracker is kept in memory and resets when the backend restarts.
 
-- Both requests take the profile as input
+POST /documents
+- Body: {"name": "Aadhaar", "collected": true}
+- Not used by the frontend.
 
-  ## Tracker
+GET /files
+- Returns: {"files": {"Aadhaar": "file name", ...}}
 
-GET /tracker returns:
+POST /files
+- Form data (not JSON): doc (text), file (upload)
+- Replaces any earlier file stored for the same doc name.
 
-```json
-{
-  "items": [
-    {"scheme_id": "s01", "status": "documents_pending"}
-  ]
-}
-```
+DELETE /my-data
+- Clears the tracker, documents and all stored files.
 
-POST /tracker takes one item:
+POST /translate
+- Body: {"lang": "ta", "texts": ["English line", ...]}
+- Returns: {"texts": ["Tamil line", ...]}
+- Offline dictionary in backend/translations.json. Lines it does not know are
+  returned in English and logged to backend/missing.txt.
 
-```json
-{"scheme_id": "s01", "status": "applied"}
+## Known limits (say these in the demo)
 
-```
-
-- status: "planning", "documents_pending", "ready_to_apply", "applied", "awaiting_response", "approved", "rejected"
-
-## Documents
-
-POST /documents takes:
-
-```json
-{"name": "Aadhaar", "collected": true}
-```
-
-## Delete data
-
-DELETE /my-data takes nothing and returns:
-
-
-```json
-{"deleted": true}
-```
-
-## Note
-
-- One demo user only, no login
-STATUSES = ["planning", "documents_pending", "ready_to_apply", "applied",
-            "awaiting_response", "approved", "rejected"]
-tracker, documents = {}, {}  # cleared on restart; database comes later
-
-class TrackerItem(BaseModel):
-    scheme_id: str
-    status: str
-
-class Document(BaseModel):
-    name: str
-    collected: bool
-
-@app.get("/tracker")
-def get_tracker():
-    return {"items": [{"scheme_id": k, "status": v} for k, v in tracker.items()]}
-
-@app.post("/tracker")
-def save_tracker(item: TrackerItem):
-    if item.status not in STATUSES:
-        return {"error": "unknown status"}
-    tracker[item.scheme_id] = item.status
-    return get_tracker()
-
-@app.post("/documents")
-def save_document(d: Document):
-    documents[d.name] = d.collected
-    return {"documents": documents}
-
-@app.delete("/my-data")
-def delete_data():
-    tracker.clear()
-    documents.clear()
-
-    return {"deleted": True}
+- Document lists, the Mudra minimum age and compatibility rules are assumptions.
+- Conditions like destitute status and below poverty line are listed as "to verify".
+- Benefit amounts come from the sources we checked and can change.
+- Fees are "not confirmed" unless a source says otherwise.
+- Uploads are stored unencrypted in SQLite. Use made-up files only.
+- No login: one demo user.
+- Future scope: DigiLocker, Aadhaar OTP, live government data, document
+  verification, direct submission, live status, DBT integration, lender integration.
