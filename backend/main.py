@@ -29,44 +29,51 @@ class Document(BaseModel):
 
 CRA = "https://cra.tn.gov.in/eleg_schemes.php"
 BASIC = ["Aadhaar", "Ration card", "Bank passbook"]
+FEE_UNKNOWN = "Fee not confirmed: ask the office"
+FEE_MUDRA = "No processing fee at many banks: confirm with your lender"
 
 def scheme(sid, name, kind, age, docs, verify, source, **extra):
     return {"scheme_id": sid, "name": name, "type": kind, "min_age": age,
             "documents": docs, "verify": verify, "source": source,
-            "checked": "2026-12-17", **extra}
+            "checked": "2026-12-17", "fee": FEE_UNKNOWN, **extra}
 
+# monthly = total rupees per month as listed by the sources we checked
 SCHEMES = [
     scheme("s01", "Destitute Widow Pension (Tamil Nadu)", "welfare", 18,
            BASIC + ["Death certificate"], ["destitute status", "fixed assets limit"],
-           CRA, event="widowed"),
+           CRA, event="widowed", monthly=1200),
     scheme("s02", "PM Mudra Loan - Shishu (up to Rs 50,000)", "loan", 18,
            ["Aadhaar", "Bank passbook"], ["business plan", "lender approval"],
-           "https://ncs.gov.in/pmMudraYojna", event="starting_business"),
+           "https://ncs.gov.in/pmMudraYojna", event="starting_business",
+           fee=FEE_MUDRA,
+           benefit_note="Loan up to Rs 50,000. You repay it, so it is not added to your total."),
     scheme("s03", "Indira Gandhi National Widow Pension", "welfare", 40,
            BASIC + ["Death certificate"], ["destitute status", "below poverty line"],
-           CRA, event="widowed", excludes=["s01"]),
+           CRA, event="widowed", excludes=["s01"], monthly=1200),
     scheme("s04", "Differently Abled Pension (Tamil Nadu)", "welfare", 0,
            BASIC + ["Disability certificate"], ["disability 40% or more", "unemployed"],
-           CRA, disability=True),
+           CRA, disability=True, monthly=1500),
     scheme("s05", "Indira Gandhi National Disability Pension", "welfare", 0,
            BASIC + ["Disability certificate"], ["disability 80% or more", "below poverty line"],
-           CRA, disability=True, excludes=["s04"]),
+           CRA, disability=True, excludes=["s04"], monthly=1500),
     scheme("s06", "Magalir Urimai Thittam", "welfare", 21, BASIC,
            ["new applications are closed", "head of family", "property and vehicle rules"],
            "https://kmut.tn.gov.in/", max_income=250000, closed=True, checked="pending"),
     scheme("s07", "Pension for Unmarried Women (50+)", "welfare", 50, BASIC,
-           ["destitute status"], CRA, marital="unmarried"),
+           ["destitute status"], CRA, marital="unmarried", monthly=1200),
     scheme("s08", "Deserted Wives Pension", "welfare", 30, BASIC + ["Separation proof"],
-           ["destitute status", "deserted 5+ years or legally separated"], CRA, marital="deserted"),
+           ["destitute status", "deserted 5+ years or legally separated"], CRA,
+           marital="deserted", monthly=1200),
     scheme("s09", "Old Age Pension (IGNOAPS)", "welfare", 60, BASIC,
            ["destitute status", "below poverty line"], CRA,
-           excludes=["s01", "s03", "s07", "s08"]),
+           excludes=["s01", "s03", "s07", "s08"], monthly=1200, monthly_80=1500),
     scheme("s10", "PMEGP Subsidy (new business; women 25% urban, 35% rural)", "subsidy", 18,
            ["Aadhaar", "Bank passbook", "PAN card", "Project report"],
            ["new unit only", "one person per family", "8th pass for larger projects",
             "bank approval of project report"],
            "https://ncs.gov.in/pmEmploymentGeneration",
-           event="starting_business", checked="2026-12-18"),
+           event="starting_business", checked="2026-12-18",
+           benefit_note="Subsidy of 25% (urban) or 35% (rural) of project cost. The amount depends on your project, so it is not added to your total."),
 ]
 
 STATUSES = ["planning", "documents_pending", "ready_to_apply", "applied",
@@ -81,6 +88,13 @@ def run(sql, args=()):
         rows = con.execute(sql, args).fetchall()
     con.close()
     return rows
+
+def monthly_for(s, p):
+    if s.get("monthly") is None:
+        return None
+    if s.get("monthly_80") and p.age >= 80:
+        return s["monthly_80"]
+    return s["monthly"]
 
 @app.get("/")
 def home():
@@ -110,30 +124,60 @@ def match(p: Profile):
             status = "insufficient_info"
         else:
             status = "potentially_eligible"
-        results.append({**{k: s[k] for k in ("scheme_id", "name", "type", "documents", "source", "checked")},
+        results.append({**{k: s[k] for k in ("scheme_id", "name", "type", "documents",
+                                              "source", "checked", "fee")},
                         "status": status, "failed": failed, "missing": missing,
-                        "passed": [k for k, ok in checks.items() if ok]})
+                        "passed": [k for k, ok in checks.items() if ok],
+                        "monthly": monthly_for(s, p),
+                        "benefit_note": s.get("benefit_note", "")})
     return {"results": results}
 
 @app.post("/roadmap")
 def roadmap(p: Profile):
     steps, chosen, skipped = [], [], []
+
     def add(title, scheme_id=None):
         steps.append({"order": len(steps) + 1, "title": title,
                       "scheme_id": scheme_id, "done": False})
-    if not p.has_bank_account:
-        add("Open a bank account")
-    for r in match(p)["results"]:
-        if r["status"] != "potentially_eligible":
-            continue
-        s = next(x for x in SCHEMES if x["scheme_id"] == r["scheme_id"])
-        clash = [c["name"] for c in chosen if c["scheme_id"] in s.get("excludes", [])]
+
+    eligible = [next(x for x in SCHEMES if x["scheme_id"] == r["scheme_id"])
+                for r in match(p)["results"] if r["status"] == "potentially_eligible"]
+    # highest monthly benefit first; loans and subsidies after
+    ordered = sorted(eligible, key=lambda s: -(monthly_for(s, p) or 0))
+
+    for s in ordered:
+        clash = [c["name"] for c in chosen
+                 if c["scheme_id"] in s.get("excludes", [])
+                 or s["scheme_id"] in c.get("excludes", [])]
         if clash:
-            skipped.append({"name": s["name"], "reason": "cannot be combined with " + clash[0]})
+            skipped.append({"name": s["name"], "with": clash[0]})
             continue
         chosen.append(s)
+
+    have = {row[0] for row in run("SELECT doc FROM files")}
+    if not p.has_bank_account:
+        add("Open a bank account")
+    needed = []
+    for s in chosen:
+        for d in s["documents"]:
+            if d not in needed:
+                needed.append(d)
+    for d in needed:
+        if d in have or (d == "Bank passbook" and not p.has_bank_account):
+            continue
+        add("Get " + d)
+    for s in chosen:
         add("Apply for " + s["name"], s["scheme_id"])
-    return {"steps": steps, "skipped": skipped}
+
+    counted, other = [], []
+    for s in chosen:
+        m = monthly_for(s, p)
+        if m:
+            counted.append({"name": s["name"], "monthly": m, "yearly": m * 12})
+        else:
+            other.append({"name": s["name"], "note": s.get("benefit_note", "")})
+    return {"steps": steps, "skipped": skipped, "counted": counted, "other": other,
+            "yearly_total": sum(c["yearly"] for c in counted)}
 
 @app.get("/tracker")
 def get_tracker():
