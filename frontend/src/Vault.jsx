@@ -62,10 +62,12 @@ export default function Vault() {
     location.reload();
   };
 
+  const todo = DBT.filter((q) => !dbt[q]);
+
   return (
+
     <section style={{ maxWidth: 500, margin: "auto", padding: 16 }}>
       <button onClick={() => location.replace("https://www.google.com")}
-
         style={{ position: "fixed", top: 10, right: 10 }}>Quick Exit</button>
 
       <h2>Application tracker</h2>
@@ -80,14 +82,24 @@ export default function Vault() {
       <h2>DBT readiness (self-check)</h2>
       {DBT.map((q) => (
         <p key={q}><label><input type="checkbox" checked={!!dbt[q]}
+
           onChange={() => setDbt({ ...dbt, [q]: !dbt[q] })} /> {q}</label></p>
       ))}
-
-      <p>{DBT.every((q) => dbt[q]) ? "You appear ready" : "Still to do: " + DBT.filter((q) => !dbt[q]).join(", ")}</p>
+      {todo.length === 0 ? (
+        <p>You appear ready</p>
+      ) : (
+        <>
+          <p><span>Still to do:</span> {todo.map((q, i) => (
+            <span key={q}>{i > 0 && ", "}{q}</span>
+          ))}</p>
+          <p>Next step: visit your nearest bank branch and ask them to link your Aadhaar and mobile number to your account. Take your Aadhaar and passbook with you.</p>
+        </>
+      )}
 
       <h2>Application assistant</h2>
       <p><input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />{" "}
         <select value={scheme} onChange={(e) => setScheme(e.target.value)}>
+
           {Object.entries(SCHEMES).map(([id, t]) => <option key={id} value={id}>{t}</option>)}
         </select></p>
       <div ref={letter} style={{ background: "#fdf4f7", padding: 12, borderRadius: 8 }}>
@@ -99,10 +111,10 @@ export default function Vault() {
         <p><span translate="no">{name || "________"}</span></p>
       </div>
       <p>
-
         <button onClick={speak}>Read aloud</button>{" "}
         <button onClick={erase}>Delete my data</button>
       </p>
     </section>
   );
+
 }
