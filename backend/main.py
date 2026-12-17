@@ -61,6 +61,12 @@ SCHEMES = [
     scheme("s09", "Old Age Pension (IGNOAPS)", "welfare", 60, BASIC,
            ["destitute status", "below poverty line"], CRA,
            excludes=["s01", "s03", "s07", "s08"]),
+    scheme("s10", "PMEGP Subsidy (new business; women 25% urban, 35% rural)", "subsidy", 18,
+           ["Aadhaar", "Bank passbook", "PAN card", "Project report"],
+           ["new unit only", "one person per family", "8th pass for larger projects",
+            "bank approval of project report"],
+           "https://ncs.gov.in/pmEmploymentGeneration",
+           event="starting_business", checked="2026-12-18"),
 ]
 
 STATUSES = ["planning", "documents_pending", "ready_to_apply", "applied",
