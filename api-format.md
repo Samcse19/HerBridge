@@ -102,3 +102,37 @@ DELETE /my-data takes nothing and returns:
 ## Note
 
 - One demo user only, no login
+STATUSES = ["planning", "documents_pending", "ready_to_apply", "applied",
+            "awaiting_response", "approved", "rejected"]
+tracker, documents = {}, {}  # cleared on restart; database comes later
+
+class TrackerItem(BaseModel):
+    scheme_id: str
+    status: str
+
+class Document(BaseModel):
+    name: str
+    collected: bool
+
+@app.get("/tracker")
+def get_tracker():
+    return {"items": [{"scheme_id": k, "status": v} for k, v in tracker.items()]}
+
+@app.post("/tracker")
+def save_tracker(item: TrackerItem):
+    if item.status not in STATUSES:
+        return {"error": "unknown status"}
+    tracker[item.scheme_id] = item.status
+    return get_tracker()
+
+@app.post("/documents")
+def save_document(d: Document):
+    documents[d.name] = d.collected
+    return {"documents": documents}
+
+@app.delete("/my-data")
+def delete_data():
+    tracker.clear()
+    documents.clear()
+
+    return {"deleted": True}
