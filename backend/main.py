@@ -19,6 +19,7 @@ class Profile(BaseModel):
     is_shg_member: bool
     has_bank_account: bool
     life_events: list[str] = []
+    marital_status: str = "married"
 
 
 class TrackerItem(BaseModel):
@@ -31,14 +32,42 @@ class Document(BaseModel):
     collected: bool
 
 
-# SAMPLE rules only: replace with verified schemes
+CRA = "https://cra.tn.gov.in/eleg_schemes.php"
+BASIC = ["Aadhaar", "Ration card", "Bank passbook"]
+
+
+def scheme(sid, name, kind, age, docs, verify, source, **extra):
+    return {"scheme_id": sid, "name": name, "type": kind, "min_age": age,
+            "documents": docs, "verify": verify, "source": source,
+            "checked": "2026-12-17", **extra}
+
+
 SCHEMES = [
-    {"scheme_id": "s01", "name": "Sample Widow Pension", "type": "welfare",
-     "min_age": 18, "max_income": 100000, "event": "widowed",
-     "documents": ["Aadhaar", "Ration card", "Death certificate"]},
-    {"scheme_id": "s02", "name": "Sample Business Loan", "type": "loan",
-     "min_age": 18, "max_income": 300000, "event": "starting_business",
-     "documents": ["Aadhaar", "Bank passbook"]},
+    scheme("s01", "Destitute Widow Pension (Tamil Nadu)", "welfare", 18,
+           BASIC + ["Death certificate"], ["destitute status", "fixed assets limit"],
+           CRA, event="widowed"),
+    scheme("s02", "PM Mudra Loan - Shishu (up to Rs 50,000)", "loan", 18,
+           ["Aadhaar", "Bank passbook"], ["business plan", "lender approval"],
+           "https://ncs.gov.in/pmMudraYojna", event="starting_business"),
+    scheme("s03", "Indira Gandhi National Widow Pension", "welfare", 40,
+           BASIC + ["Death certificate"], ["destitute status", "below poverty line"],
+           CRA, event="widowed", excludes=["s01"]),
+    scheme("s04", "Differently Abled Pension (Tamil Nadu)", "welfare", 0,
+           BASIC + ["Disability certificate"], ["disability 40% or more", "unemployed"],
+           CRA, disability=True),
+    scheme("s05", "Indira Gandhi National Disability Pension", "welfare", 0,
+           BASIC + ["Disability certificate"], ["disability 80% or more", "below poverty line"],
+           CRA, disability=True, excludes=["s04"]),
+    scheme("s06", "Magalir Urimai Thittam", "welfare", 21, BASIC,
+           ["new applications are closed", "head of family", "property and vehicle rules"],
+           "https://kmut.tn.gov.in/", max_income=250000, closed=True),
+    scheme("s07", "Pension for Unmarried Women (50+)", "welfare", 50, BASIC,
+           ["destitute status"], CRA, marital="unmarried"),
+    scheme("s08", "Deserted Wives Pension", "welfare", 30, BASIC + ["Separation proof"],
+           ["destitute status", "deserted 5+ years or legally separated"], CRA,
+           marital="deserted"),
+    scheme("s09", "Old Age Pension (IGNOAPS)", "welfare", 60, BASIC,
+           ["destitute status", "below poverty line"], CRA),
 ]
 
 STATUSES = ["planning", "documents_pending", "ready_to_apply", "applied",
@@ -65,27 +94,33 @@ def home():
 def match(p: Profile):
     results = []
     for s in SCHEMES:
-        checks = {"age": p.age >= s["min_age"],
-                  "state": p.state == "Tamil Nadu",
-                  "life_event": s["event"] in p.life_events}
-        missing = []
-        if p.annual_income is None:
-            missing.append("annual_income")
-        else:
-            checks["income"] = p.annual_income <= s["max_income"]
+        checks = {"age": p.age >= s["min_age"], "state": p.state == "Tamil Nadu"}
+        if "event" in s:
+            checks["life_event"] = s["event"] in p.life_events
+        if s.get("disability"):
+            checks["disability"] = p.has_disability
+        if "marital" in s:
+            checks["marital_status"] = p.marital_status == s["marital"]
+        missing = list(s["verify"])
+        if "max_income" in s:
+            if p.annual_income is None:
+                missing.append("annual_income")
+            else:
+                checks["income"] = p.annual_income < s["max_income"]
 
         failed = [k for k, ok in checks.items() if not ok]
         if failed:
             status = "ineligible"
-        elif missing:
+        elif s.get("closed") or "annual_income" in missing:
             status = "insufficient_info"
         else:
             status = "potentially_eligible"
 
         results.append({
             "scheme_id": s["scheme_id"], "name": s["name"], "type": s["type"],
-            "status": status, "passed": [k for k, ok in checks.items() if ok],
-            "failed": failed, "missing": missing, "documents": s["documents"]})
+            "documents": s["documents"], "source": s["source"],
+            "checked": s["checked"], "status": status, "failed": failed,
+            "missing": missing, "passed": [k for k, ok in checks.items() if ok]})
     return {"results": results}
 
 
@@ -104,11 +139,10 @@ def roadmap(p: Profile):
         if r["status"] != "potentially_eligible":
             continue
         s = next(x for x in SCHEMES if x["scheme_id"] == r["scheme_id"])
-        clash = any(c["scheme_id"] in s.get("excludes", []) or
-                    s["scheme_id"] in c.get("excludes", []) for c in chosen)
-        if not clash:
-            chosen.append(s)
-            add("Apply for " + s["name"], s["scheme_id"])
+        if any(c["scheme_id"] in s.get("excludes", []) for c in chosen):
+            continue
+        chosen.append(s)
+        add("Apply for " + s["name"], s["scheme_id"])
     return {"steps": steps}
 
 
@@ -119,9 +153,8 @@ def get_tracker():
 
 @app.post("/tracker")
 def save_tracker(item: TrackerItem):
-    if item.status not in STATUSES:
-        return {"error": "unknown status"}
-    tracker[item.scheme_id] = item.status
+    if item.status in STATUSES:
+        tracker[item.scheme_id] = item.status
     return get_tracker()
 
 
