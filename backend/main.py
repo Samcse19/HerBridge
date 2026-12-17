@@ -1,6 +1,8 @@
+import re
 import sqlite3
+from datetime import date
 from typing import Optional
-from fastapi import FastAPI, UploadFile, File, Form
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -12,6 +14,7 @@ class Profile(BaseModel):
     age: int
     state: str
     annual_income: Optional[int] = None
+
     ration_card: str
     has_disability: bool
     is_shg_member: bool
@@ -27,6 +30,13 @@ class Document(BaseModel):
     name: str
     collected: bool
 
+class AccountDetails(BaseModel):
+
+    name: str = ""
+    phone: str = ""
+    dob: str = ""
+    email: str = ""
+
 CRA = "https://cra.tn.gov.in/eleg_schemes.php"
 BASIC = ["Aadhaar", "Ration card", "Bank passbook"]
 FEE_UNKNOWN = "Fee not confirmed: ask the office"
@@ -38,6 +48,7 @@ def scheme(sid, name, kind, age, docs, verify, source, **extra):
             "checked": "2026-12-17", "fee": FEE_UNKNOWN, **extra}
 
 # monthly = total rupees per month as listed by the sources we checked
+
 SCHEMES = [
     scheme("s01", "Destitute Widow Pension (Tamil Nadu)", "welfare", 18,
            BASIC + ["Death certificate"], ["destitute status", "fixed assets limit"],
@@ -54,6 +65,7 @@ SCHEMES = [
            BASIC + ["Disability certificate"], ["disability 40% or more", "unemployed"],
            CRA, disability=True, monthly=1500),
     scheme("s05", "Indira Gandhi National Disability Pension", "welfare", 0,
+
            BASIC + ["Disability certificate"], ["disability 80% or more", "below poverty line"],
            CRA, disability=True, excludes=["s04"], monthly=1500),
     scheme("s06", "Magalir Urimai Thittam", "welfare", 21, BASIC,
@@ -70,6 +82,7 @@ SCHEMES = [
     scheme("s10", "PMEGP Subsidy (new business; women 25% urban, 35% rural)", "subsidy", 18,
            ["Aadhaar", "Bank passbook", "PAN card", "Project report"],
            ["new unit only", "one person per family", "8th pass for larger projects",
+
             "bank approval of project report"],
            "https://ncs.gov.in/pmEmploymentGeneration",
            event="starting_business", checked="2026-12-18",
@@ -86,6 +99,7 @@ CHECKLISTS = {
             {"title": "Bank passbook", "doc": "Bank passbook"},
             {"title": "Death certificate", "doc": "Death certificate"},
             {"title": "Ask the local revenue office whether a legal heir certificate is needed"},
+
             {"title": "Ask the office about the destitute status conditions"},
         ],
     },
@@ -102,6 +116,7 @@ CHECKLISTS = {
     },
     "bank_account": {
         "title": "Opening a bank account checklist",
+
         "items": [
             {"title": "Aadhaar", "doc": "Aadhaar"},
             {"title": "Keep a passport-size photo ready"},
@@ -118,8 +133,11 @@ tracker, documents = {}, {}
 def run(sql, args=()):
     con = sqlite3.connect("herbridge.db")
     with con:
+
         con.execute("CREATE TABLE IF NOT EXISTS files "
                     "(doc TEXT PRIMARY KEY, filename TEXT, content BLOB)")
+        con.execute("CREATE TABLE IF NOT EXISTS account "
+                    "(id INTEGER PRIMARY KEY, name TEXT, phone TEXT, dob TEXT, email TEXT)")
         rows = con.execute(sql, args).fetchall()
     con.close()
     return rows
@@ -132,6 +150,7 @@ def monthly_for(s, p):
     return s["monthly"]
 
 @app.get("/")
+
 def home():
     return {"message": "HerBridge backend is running"}
 
@@ -148,6 +167,7 @@ def match(p: Profile):
             checks["marital_status"] = p.marital_status == s["marital"]
         missing = list(s["verify"])
         if "max_income" in s:
+
             if p.annual_income is None:
                 missing.append("annual_income")
             else:
@@ -164,6 +184,7 @@ def match(p: Profile):
                         "status": status, "failed": failed, "missing": missing,
                         "passed": [k for k, ok in checks.items() if ok],
                         "monthly": monthly_for(s, p),
+
                         "benefit_note": s.get("benefit_note", "")})
     return {"results": results}
 
@@ -179,6 +200,7 @@ def roadmap(p: Profile):
                 for r in match(p)["results"] if r["status"] == "potentially_eligible"]
     # highest monthly benefit first; loans and subsidies after
     ordered = sorted(eligible, key=lambda s: -(monthly_for(s, p) or 0))
+
 
     for s in ordered:
         clash = [c["name"] for c in chosen
@@ -196,6 +218,7 @@ def roadmap(p: Profile):
     for s in chosen:
         for d in s["documents"]:
             if d not in needed:
+
                 needed.append(d)
     for d in needed:
         if d in have or (d == "Bank passbook" and not p.has_bank_account):
@@ -212,6 +235,7 @@ def roadmap(p: Profile):
         else:
             other.append({"name": s["name"], "note": s.get("benefit_note", "")})
     return {"steps": steps, "skipped": skipped, "counted": counted, "other": other,
+
             "yearly_total": sum(c["yearly"] for c in counted)}
 
 @app.post("/checklists")
@@ -229,6 +253,7 @@ def checklists(p: Profile):
                               for i in c["items"]]})
     return {"checklists": out}
 
+
 # Not a credit score. A plain checklist with visible rules.
 # It never changes which welfare schemes a person matches.
 @app.post("/loan-readiness")
@@ -244,6 +269,7 @@ def loan_readiness(p: Profile):
         {"title": "Yearly income entered", "ready": p.annual_income is not None,
          "tip": "Enter your yearly income above."},
         {"title": "I have written a simple business plan", "ready": False, "self": True,
+
          "tip": "Write what you will make, what it costs and who will buy it."},
         {"title": "I have asked the lender about fees and interest", "ready": False, "self": True,
          "tip": "Ask your lender what fees and interest you will pay."},
@@ -251,6 +277,34 @@ def loan_readiness(p: Profile):
          "optional": True, "tip": "Ask your lender whether this helps."},
     ]
     return {"items": items}
+
+@app.get("/account")
+def get_account():
+    rows = run("SELECT name, phone, dob, email FROM account WHERE id = 1")
+    if not rows:
+        return {"name": "", "phone": "", "dob": "", "email": ""}
+    name, phone, dob, email = rows[0]
+    return {"name": name or "", "phone": phone or "", "dob": dob or "", "email": email or ""}
+
+
+@app.post("/account")
+def save_account(a: AccountDetails):
+    name = a.name.strip()[:100]
+    if a.phone and not (a.phone.isdigit() and len(a.phone) == 10):
+        raise HTTPException(status_code=422, detail="Phone must be 10 digits")
+    if a.email and not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", a.email):
+        raise HTTPException(status_code=422, detail="Email is not valid")
+    if a.dob:
+        try:
+            d = date.fromisoformat(a.dob)
+        except ValueError:
+            raise HTTPException(status_code=422, detail="Date of birth is not valid")
+        if d > date.today():
+            raise HTTPException(status_code=422, detail="Date of birth is in the future")
+    run("INSERT OR REPLACE INTO account VALUES (1, ?, ?, ?, ?)",
+        (name, a.phone, a.dob, a.email[:100]))
+
+    return {"saved": True}
 
 @app.get("/tracker")
 def get_tracker():
@@ -267,6 +321,7 @@ def save_document(d: Document):
     documents[d.name] = d.collected
     return {"documents": documents}
 
+
 @app.post("/files")
 def add_file(doc: str = Form(...), file: UploadFile = File(...)):
     run("INSERT OR REPLACE INTO files VALUES (?, ?, ?)",
@@ -282,4 +337,6 @@ def delete_data():
     tracker.clear()
     documents.clear()
     run("DELETE FROM files")
+
+    run("DELETE FROM account")
     return {"deleted": True}
