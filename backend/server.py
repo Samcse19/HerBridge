@@ -1,25 +1,30 @@
-import json
-from pathlib import Path
+import os
 
+if os.environ.get("VERCEL"):
+    os.chdir("/tmp")  # Vercel only allows writing files in /tmp
+
+from concurrent.futures import ThreadPoolExecutor
+from deep_translator import GoogleTranslator
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from main import app
 
-SAVED = Path(__file__).with_name("translations.json")
-MISSING = Path(__file__).with_name("missing.txt")
+# let the deployed website (any *.vercel.app address) call this backend
+app.add_middleware(CORSMiddleware, allow_origin_regex=r"https://.*\.vercel\.app",
+                   allow_methods=["*"], allow_headers=["*"])
 
+cache = {}
 
 class TranslateRequest(BaseModel):
     lang: str
     texts: list[str]
 
+def one(lang, text):
+    if (lang, text) not in cache:
+        cache[(lang, text)] = GoogleTranslator(source="en", target=lang).translate(text) or text
+    return cache[(lang, text)]
 
 @app.post("/translate")
 def translate(r: TranslateRequest):
-    data = json.loads(SAVED.read_text(encoding="utf-8")) if SAVED.exists() else {}
-    known = data.get(r.lang, {})
-    lines = set(MISSING.read_text(encoding="utf-8").splitlines()) if MISSING.exists() else set()
-    for t in dict.fromkeys(r.texts):
-        if t not in known:
-            lines.add(json.dumps(t, ensure_ascii=False))
-    MISSING.write_text("\n".join(sorted(lines)), encoding="utf-8")
-    return {"texts": [known.get(t, t) for t in r.texts]}
+    with ThreadPoolExecutor(8) as pool:
+        return {"texts": list(pool.map(lambda t: one(r.lang, t), r.texts))}
