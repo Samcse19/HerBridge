@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import Upload from "./Documents.jsx";
+import Account from "./Account.jsx";
 
 const API = "http://localhost:8000";
 const LABELS = { age: "Age", state: "State", life_event: "Life event", disability: "Disability",
@@ -14,7 +15,6 @@ const list = (items) => items.map((x, i) => (
 export default function App() {
   const [p, setP] = useState({ age: 34, state: "Tamil Nadu", annual_income: 96000,
     ration_card: "PHH", has_disability: false, is_shg_member: true,
-
     has_bank_account: false, marital_status: "widowed", life_events: ["widowed"] });
   const [results, setResults] = useState([]);
   const [steps, setSteps] = useState([]);
@@ -31,7 +31,6 @@ export default function App() {
 
   useEffect(() => {
     fetch(`${API}/files`).then((r) => r.json())
-
       .then((d) => setFiles(Object.fromEntries(Object.entries(d.files)
         .map(([doc, name]) => [doc, { file: { name }, note: "saved" }]))))
       .catch(() => setError("Could not reach the backend"));
@@ -48,7 +47,6 @@ export default function App() {
         const r = await fetch(`${API}/files`, { method: "POST", body });
         if (!r.ok) throw new Error();
       } catch {
-
         setError(`Could not save ${doc}`);
       }
     });
@@ -65,7 +63,6 @@ export default function App() {
     try {
       const match = await post("/match");
       const roadmap = await post("/roadmap");
-
       const cl = await post("/checklists");
       const lr = await post("/loan-readiness");
       setResults(match.results);
@@ -81,7 +78,6 @@ export default function App() {
       setError("Could not get schemes. Check the backend.");
     }
   };
-
 
   const matched = results.filter((r) => r.status !== "ineligible");
   const rejected = results.filter((r) => r.status === "ineligible");
@@ -99,7 +95,6 @@ export default function App() {
   const select = (label, key, options) => (
     <p>{label} <select value={p[key]} onChange={(e) => set(key, e.target.value)}>
       {options.map((x) => <option key={x}>{x}</option>)}
-
     </select></p>
   );
   const upload = (d) => <Upload key={d} doc={d} files={files} setFiles={setFiles} />;
@@ -112,11 +107,14 @@ export default function App() {
   return (
     <main style={{ maxWidth: 500, margin: "auto", padding: 16 }}>
       <h1>HerBridge</h1>
+
+      <Account p={p} set={set} files={files} setFiles={setFiles} />
+
+      <h2>Your situation</h2>
       <p>Age <input type="number" value={p.age}
         onChange={(e) => set("age", Number(e.target.value))} /></p>
       <p>Yearly income <input type="number" value={p.annual_income ?? ""}
         onChange={(e) => set("annual_income", e.target.value === "" ? null : Number(e.target.value))} /></p>
-
       {select("Ration card", "ration_card", ["PHH", "AAY", "other", "none"])}
       {select("Marital status", "marital_status", ["married", "unmarried", "widowed", "deserted"])}
       {check("Disability", p.has_disability, () => set("has_disability", !p.has_disability))}
@@ -125,15 +123,7 @@ export default function App() {
       {check("Widowed", p.life_events.includes("widowed"), () => toggle("widowed"))}
       {check("Starting a business", p.life_events.includes("starting_business"), () => toggle("starting_business"))}
 
-      {!searched && (
-        <>
-          <h2>Account setup: upload your documents</h2>
-          {["Aadhaar", "Ration card", "Bank passbook"].map(upload)}
-        </>
-      )}
-
       <button onClick={find}>Find schemes</button>
-
       {error && <p style={{ color: "red" }}>{error}</p>}
       {searched && matched.length === 0 && <p>No matching schemes.</p>}
 
@@ -150,7 +140,6 @@ export default function App() {
           <p>You meet: {list(r.passed)}</p>
           {r.missing.length > 0 && <p>To verify: {list(r.missing)}</p>}
           <p>Fee: {r.fee}</p>
-
           {r.monthly
             ? <p>Benefit: ₹{r.monthly} <span>per month</span></p>
             : r.benefit_note && <p>Benefit: {r.benefit_note}</p>}
@@ -167,7 +156,6 @@ export default function App() {
           <p><b>Total per year:</b> ₹{value.yearly_total}</p>
         </>
       )}
-
       {value.other.length > 0 && (
         <>
           <h2>Not added to your total</h2>
@@ -184,7 +172,6 @@ export default function App() {
       {skipped.length > 0 && <h2>Not taken together</h2>}
       {skipped.map((s) => (
         <p key={s.name}>{s.name}: <span>cannot be combined with</span> {s.with}</p>
-
       ))}
 
       {lists.length > 0 && (
@@ -201,7 +188,6 @@ export default function App() {
                     : <input type="checkbox" checked={!!ticks[c.event + ":" + i.title]}
                         onChange={() => tick(c.event + ":" + i.title)} />}
                   {" "}<span>{i.title}</span>
-
                 </p>
               ))}
             </div>
@@ -218,7 +204,6 @@ export default function App() {
             <div key={i.title}>
               <p>
                 {i.self
-
                   ? <input type="checkbox" checked={!!ticks["loan:" + i.title]}
                       onChange={() => tick("loan:" + i.title)} />
                   : <span>{i.ready ? "✓" : "☐"} </span>}
@@ -234,8 +219,7 @@ export default function App() {
         <>
           <h2>Documents you already have</h2>
           {have.length === 0 && <p>None yet.</p>}
-          {have.map((d) => <p key={d}>✓ {d}: {files[d].file.name}</p>)}
-
+          {have.map((d) => <p key={d}>✓ {d}: <span translate="no">{files[d].file.name}</span></p>)}
           <h2>Missing documents</h2>
           {missing.length === 0 && <p>You have added them all.</p>}
           {missing.map(upload)}
@@ -252,7 +236,6 @@ export default function App() {
         <>
           <h2>Not eligible</h2>
           {rejected.map((r) => <p key={r.scheme_id}><b>{r.name}</b>: {list(r.failed)}</p>)}
-
         </>
       )}
     </main>

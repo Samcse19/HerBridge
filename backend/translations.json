@@ -14,6 +14,7 @@
     "Delete my data": "எனது தரவை நீக்கு",
     "Deserted Wives Pension": "கணவரால் கைவிடப்பட்ட பெண்கள் ஓய்வூதியம்",
     "Destitute Widow Pension (Tamil Nadu)": "ஆதரவற்ற விதவை ஓய்வூதியம் (தமிழ்நாடு)",
+
     "Differently Abled Pension (Tamil Nadu)": "மாற்றுத்திறனாளி ஓய்வூதியம் (தமிழ்நாடு)",
     "Disability": "மாற்றுத்திறன்",
     "Find schemes": "திட்டங்களைக் கண்டறி",
@@ -30,6 +31,7 @@
     "Pension for Unmarried Women (50+)": "திருமணமாகாத பெண்கள் ஓய்வூதியம் (50+)",
     "Quick Exit": "விரைவாக வெளியேறு",
     "Ration card": "குடும்ப அட்டை",
+
     "Read aloud": "உரக்கப் படி",
     "SHG member": "சுய உதவிக் குழு உறுப்பினர்",
     "Starting a business": "தொழில் தொடங்குகிறேன்",
@@ -46,6 +48,7 @@
     "approved": "அங்கீகரிக்கப்பட்டது",
     "awaiting response": "பதிலுக்காகக் காத்திருக்கிறது",
     "deserted": "கைவிடப்பட்டவர்",
+
     "documents pending": "ஆவணங்கள் நிலுவையில்",
     "married": "திருமணமானவர்",
     "none": "எதுவுமில்லை",
@@ -62,6 +65,7 @@
     "Missing documents": "விடுபட்ட ஆவணங்கள்",
     "You have added them all.": "அனைத்தையும் சேர்த்துவிட்டீர்கள்.",
     "None yet.": "இதுவரை எதுவும் இல்லை.",
+
     "You appear ready": "நீங்கள் தயாராக இருப்பதாகத் தெரிகிறது",
     "Your roadmap": "உங்கள் வழிகாட்டித் திட்டம்",
     "Open a bank account": "வங்கிக் கணக்கைத் திறக்கவும்",
@@ -78,6 +82,7 @@
     "Get Ration card": "குடும்ப அட்டை பெறவும்",
     "Get Bank passbook": "வங்கிக் கணக்குப் புத்தகம் பெறவும்",
     "Get Death certificate": "இறப்புச் சான்றிதழ் பெறவும்",
+
     "Get Disability certificate": "மாற்றுத்திறன் சான்றிதழ் பெறவும்",
     "Get Separation proof": "பிரிந்து வாழ்வதற்கான சான்று பெறவும்",
     "Get PAN card": "பான் அட்டை பெறவும்",
@@ -94,6 +99,7 @@
     "Set a 4-digit PIN": "4 இலக்க PIN ஐ அமைக்கவும்",
     "How to apply": "விண்ணப்பிப்பது எப்படி",
     "Not eligible": "தகுதியில்லை",
+
     "To verify:": "சரிபார்க்க வேண்டியவை:",
     "You meet:": "நீங்கள் பூர்த்தி செய்பவை:",
     "State": "மாநிலம்",
@@ -110,6 +116,7 @@
     "grant": "நிதி உதவி",
     "all": "அனைத்தும்",
     "Show": "காட்டு",
+
     "Fee:": "கட்டணம்:",
     "Benefit:": "பலன்:",
     "Benefit: ₹": "பலன்: ₹",
@@ -126,6 +133,7 @@
     "Subsidy of 25% (urban) or 35% (rural) of project cost. The amount depends on your project, so it is not added to your total.": "திட்டச் செலவில் 25% (நகர்ப்புறம்) அல்லது 35% (ஊரகம்) மானியம். தொகை உங்கள் திட்டத்தைப் பொறுத்தது, எனவே இது மொத்தத்தில் சேர்க்கப்படவில்லை.",
     "Life-event checklists": "வாழ்க்கை நிகழ்வு சரிபார்ப்புப் பட்டியல்கள்",
     "These lists are indicative. Confirm with the office before you go.": "இந்தப் பட்டியல்கள் தோராயமானவை. செல்வதற்கு முன் அலுவலகத்தில் உறுதிசெய்யவும்.",
+
     "Widow pension and legal heir checklist": "விதவை ஓய்வூதியம் மற்றும் சட்டப்பூர்வ வாரிசு சரிபார்ப்புப் பட்டியல்",
     "Starting a business checklist": "தொழில் தொடங்குவதற்கான சரிபார்ப்புப் பட்டியல்",
     "Opening a bank account checklist": "வங்கிக் கணக்கு திறப்பதற்கான சரிபார்ப்புப் பட்டியல்",
@@ -136,6 +144,39 @@
     "Keep a passport-size photo ready": "பாஸ்போர்ட் அளவு புகைப்படத்தை தயாராக வைத்திருங்கள்",
     "Visit your nearest bank branch and ask for a zero-balance basic savings account": "அருகிலுள்ள வங்கிக் கிளைக்குச் சென்று பூஜ்ஜிய இருப்பு அடிப்படை சேமிப்புக் கணக்கு கேளுங்கள்",
     "Ask the bank to link your Aadhaar and mobile number to the account": "உங்கள் ஆதார் மற்றும் கைபேசி எண்ணை கணக்குடன் இணைக்குமாறு வங்கியிடம் கேளுங்கள்",
+    "Create your account": "உங்கள் கணக்கை உருவாக்கவும்",
+    "Details on this screen are saved in this demo's database when you click Save details. Delete my data removes them. Use made-up data only.": "'விவரங்களைச் சேமி' என்பதைக் கிளிக் செய்தால் இந்தத் திரையிலுள்ள விவரங்கள் இந்த டெமோவின் தரவுத்தளத்தில் சேமிக்கப்படும். 'எனது தரவை நீக்கு' அவற்றை நீக்கும். மாதிரித் தரவை மட்டும் பயன்படுத்தவும்.",
+    "Save details": "விவரங்களைச் சேமி",
+    "Saved.": "சேமிக்கப்பட்டது.",
+    "Could not save details.": "விவரங்களைச் சேமிக்க முடியவில்லை.",
+    "Fix the highlighted fields first.": "சிவப்பில் உள்ள புலங்களை முதலில் சரிசெய்யவும்.",
+
+    "Full name (as on Aadhaar and bank account)": "முழுப் பெயர் (ஆதார் மற்றும் வங்கிக் கணக்கில் உள்ளபடி)",
+    "Phone number (10 digits)": "கைபேசி எண் (10 இலக்கங்கள்)",
+    "Date of birth": "பிறந்த தேதி",
+    "Email": "மின்னஞ்சல்",
+    "Enter a 10-digit phone number.": "10 இலக்க கைபேசி எண்ணை உள்ளிடவும்.",
+    "Enter a valid email address.": "சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+    "Age from date of birth:": "பிறந்த தேதியிலிருந்து வயது:",
+    "Documents (each file up to 2 MB: PDF, JPG, PNG or TXT)": "ஆவணங்கள் (ஒவ்வொரு கோப்பும் 2 MB வரை: PDF, JPG, PNG அல்லது TXT)",
+    "Voter ID": "வாக்காளர் அடையாள அட்டை",
+    "Caste certificate": "சாதிச் சான்றிதழ்",
+    "(optional)": "(விருப்பத்தேர்வு)",
+    "(needed because you ticked Disability)": "(நீங்கள் மாற்றுத்திறன் எனத் தேர்ந்தெடுத்ததால் தேவை)",
+    "File is too big. The limit is 2 MB.": "கோப்பு மிகப் பெரியது. வரம்பு 2 MB.",
+    "Uploaded:": "பதிவேற்றப்பட்டது:",
+    "Checking...": "சரிபார்க்கிறது...",
+    "Looks right": "சரியாகத் தெரிகிறது",
+
+    "Added, please check it is the correct document": "சேர்க்கப்பட்டது, இது சரியான ஆவணம்தானா எனச் சரிபார்க்கவும்",
+    "Added, but could not be read": "சேர்க்கப்பட்டது, ஆனால் படிக்க முடியவில்லை",
+    "saved": "சேமிக்கப்பட்டது",
+    "Age proof found in your uploaded documents.": "நீங்கள் பதிவேற்றிய ஆவணங்களில் வயது சான்று உள்ளது.",
+    "Age proof: upload any one of Aadhaar, Ration card or Voter ID.": "வயது சான்று: ஆதார், குடும்ப அட்டை அல்லது வாக்காளர் அடையாள அட்டையில் ஏதேனும் ஒன்றைப் பதிவேற்றவும்.",
+    "Priority household (PHH or AAY ration card). This is a hint only and does not decide eligibility.": "முன்னுரிமைக் குடும்பம் (PHH அல்லது AAY குடும்ப அட்டை). இது ஒரு குறிப்பு மட்டுமே, தகுதியை நிர்ணயிக்காது.",
+    "No bank account yet: visit your nearest bank branch to open one. Then ask them to link your Aadhaar and mobile number so benefits can reach you by DBT.": "இன்னும் வங்கிக் கணக்கு இல்லை: அருகிலுள்ள வங்கிக் கிளைக்குச் சென்று கணக்கைத் திறக்கவும். பின்னர் உங்கள் ஆதார் மற்றும் கைபேசி எண்ணை இணைக்குமாறு கேளுங்கள், அப்போது DBT மூலம் பலன்கள் உங்களை வந்தடையும்.",
+    "Aadhaar OTP verification is future scope. Your Aadhaar is not verified here.": "ஆதார் OTP சரிபார்ப்பு எதிர்காலத் திட்டம். உங்கள் ஆதார் இங்கு சரிபார்க்கப்படவில்லை.",
+    "Your situation": "உங்கள் நிலைமை",
     "Loan readiness check": "கடன் தயார்நிலை சரிபார்ப்பு",
     "This is a checklist, not a credit score. It does not change which schemes you qualify for.": "இது ஒரு சரிபார்ப்புப் பட்டியல், கடன் மதிப்பெண் அல்ல. நீங்கள் எந்தத் திட்டங்களுக்குத் தகுதி பெறுவீர்கள் என்பதை இது மாற்றாது.",
     "Ready:": "தயார்:",
@@ -143,6 +184,7 @@
     "Aadhaar uploaded": "ஆதார் பதிவேற்றப்பட்டது",
     "Bank passbook uploaded": "வங்கிக் கணக்குப் புத்தகம் பதிவேற்றப்பட்டது",
     "Yearly income entered": "ஆண்டு வருமானம் உள்ளிடப்பட்டது",
+
     "I have written a simple business plan": "நான் எளிய தொழில் திட்டம் எழுதியுள்ளேன்",
     "I have asked the lender about fees and interest": "கட்டணங்கள் மற்றும் வட்டி பற்றி கடன் வழங்குநரிடம் கேட்டுள்ளேன்",
     "Member of a self-help group (optional)": "சுய உதவிக் குழு உறுப்பினர் (விருப்பத்தேர்வு)",
@@ -159,6 +201,7 @@
     "destitute status": "ஆதரவற்ற நிலை",
     "fixed assets limit": "நிலையான சொத்து வரம்பு",
     "business plan": "தொழில் திட்டம்",
+
     "lender approval": "கடன் வழங்குநர் ஒப்புதல்",
     "below poverty line": "வறுமைக் கோட்டிற்குக் கீழ்",
     "disability 40% or more": "40% அல்லது அதற்கு மேல் மாற்றுத்திறன்",
@@ -175,6 +218,7 @@
     "No matching schemes.": "பொருந்தும் திட்டங்கள் இல்லை.",
     "Could not get schemes. Check the backend.": "திட்டங்களைப் பெற முடியவில்லை. பின்தளத்தைச் சரிபார்க்கவும்.",
     "Could not reach the backend": "பின்தளத்துடன் இணைக்க முடியவில்லை",
-    "Privacy: uploaded documents are saved in this demo's database. Voice typing sends your speech to your browser's speech service. Use sample data only.": "தனியுரிமை: பதிவேற்றிய ஆவணங்கள் இந்த டெமோவின் தரவுத்தளத்தில் சேமிக்கப்படுகின்றன. குரல் தட்டச்சு உங்கள் பேச்சை உங்கள் உலாவியின் பேச்சு சேவைக்கு அனுப்புகிறது. மாதிரித் தரவை மட்டும் பயன்படுத்தவும்."
+
+    "Privacy: uploaded documents and account details are saved in this demo's database. Voice typing sends your speech to your browser's speech service. Use sample data only.": "தனியுரிமை: பதிவேற்றிய ஆவணங்களும் கணக்கு விவரங்களும் இந்த டெமோவின் தரவுத்தளத்தில் சேமிக்கப்படுகின்றன. குரல் தட்டச்சு உங்கள் பேச்சை உங்கள் உலாவியின் பேச்சு சேவைக்கு அனுப்புகிறது. மாதிரித் தரவை மட்டும் பயன்படுத்தவும்."
   }
 }

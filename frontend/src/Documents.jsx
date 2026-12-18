@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { recognize } from "tesseract.js";
 import * as pdfjs from "pdfjs-dist";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -5,12 +6,15 @@ import mammoth from "mammoth";
 
 pdfjs.GlobalWorkerOptions.workerSrc = worker;
 
+const MAX_BYTES = 2 * 1024 * 1024; // 2 MB limit for every document
+
 const WORDS = {
   "Aadhaar": /aadhaar|\d{4}\s\d{4}\s\d{4}/i,
   "Ration card": /ration|family card/i,
   "Death certificate": /death/i,
   "Bank passbook": /bank|ifsc/i,
 };
+
 
 async function readText(file) {
   const name = file.name.toLowerCase();
@@ -27,6 +31,7 @@ async function readText(file) {
     if (!part.trim()) { // scanned PDF: read it as a picture
       const viewport = page.getViewport({ scale: 2 });
       const canvas = document.createElement("canvas");
+
       canvas.width = viewport.width;
       canvas.height = viewport.height;
       await page.render({ canvas, canvasContext: canvas.getContext("2d"), viewport }).promise;
@@ -38,11 +43,20 @@ async function readText(file) {
   return text;
 }
 
-export default function Upload({ doc, files, setFiles }) {
+export default function Upload({ doc, files, setFiles, extra }) {
+  const [tooBig, setTooBig] = useState(false);
   const save = (file, note) => setFiles((f) => ({ ...f, [doc]: { file, note } }));
+
   const pick = async (e) => {
+
     const file = e.target.files[0];
+    e.target.value = "";
     if (!file) return;
+    if (file.size > MAX_BYTES) {
+      setTooBig(true);
+      return;
+    }
+    setTooBig(false);
     save(file, "Checking...");
     try {
       const text = await readText(file);
@@ -51,10 +65,24 @@ export default function Upload({ doc, files, setFiles }) {
       save(file, "Added, but could not be read");
     }
   };
+
+
+  const current = files[doc];
   return (
-    <p>
-      {doc}: {files[doc] ? `${files[doc].file.name} (${files[doc].note}) ` : ""}
-      <input type="file" onChange={pick} />
-    </p>
+    <div>
+      <p>
+        <b>{doc}</b>
+        {extra && <> <span>{extra}</span></>}
+        {": "}
+        {current && (
+          <>
+            <span translate="no">{current.file.name}</span> (<span>{current.note}</span>){" "}
+          </>
+        )}
+        <input type="file" accept=".pdf,.jpg,.jpeg,.png,.txt" onChange={pick} />
+      </p>
+      {tooBig && <p style={{ color: "red" }}>File is too big. The limit is 2 MB.</p>}
+
+    </div>
   );
 }
