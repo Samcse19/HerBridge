@@ -6,15 +6,6 @@ import LanguagePicker from "./i18n.jsx";
 import { quickExit } from "./quickExit.js";
 import "./index.css";
 
-// online: send calls meant for localhost:8000 to the deployed backend
-const BACKEND = import.meta.env.VITE_API_URL;
-if (BACKEND) {
-  const original = window.fetch.bind(window);
-  window.fetch = (url, options) =>
-    original(typeof url === "string"
-      ? url.replace("http://localhost:8000", BACKEND.replace(/\/$/, "")) : url, options);
-}
-
 // saves the recipe page on the device so Quick Exit works offline
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -23,6 +14,7 @@ if ("serviceWorker" in navigator) {
 function Lock() {
   const [pin, setPin] = useState("");
   const [open, setOpen] = useState(false);
+
   const saved = localStorage.getItem("pin");
 
   const submit = () => {
@@ -30,7 +22,6 @@ function Lock() {
     if (!saved) localStorage.setItem("pin", pin);
     else if (pin !== saved) return alert("Wrong PIN");
     setPin("");
-
     setOpen(true);
   };
 
@@ -40,6 +31,7 @@ function Lock() {
         style={{ position: "fixed", top: 10, left: 10 }}>Lock</button>
       <App />
       <Vault />
+
     </>
   );
 
@@ -56,6 +48,7 @@ function Lock() {
     </main>
   );
 }
+
 
 createRoot(document.getElementById("root")).render(
   <>
