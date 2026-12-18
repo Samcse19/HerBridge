@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { quickExit } from "./quickExit.js";
 
 const API = "http://localhost:8000";
 const SCHEMES = {
@@ -7,7 +8,6 @@ const SCHEMES = {
   s05: "Indira Gandhi National Disability Pension", s06: "Magalir Urimai Thittam",
   s07: "Pension for Unmarried Women (50+)", s08: "Deserted Wives Pension",
   s09: "Old Age Pension (IGNOAPS)",
-  s10: "PMEGP Subsidy (new business; women 25% urban, 35% rural)",
 };
 const STATUSES = ["planning", "documents_pending", "ready_to_apply", "applied",
   "awaiting_response", "approved", "rejected"];
@@ -20,7 +20,6 @@ export default function Vault() {
   const [dbt, setDbt] = useState({});
   const [name, setName] = useState("");
   const [scheme, setScheme] = useState("s01");
-  const letter = useRef(null);
 
   const load = (d) => setStatus(Object.fromEntries(d.items.map((i) => [i.scheme_id, i.status])));
   useEffect(() => {
@@ -31,29 +30,17 @@ export default function Vault() {
     try {
       const r = await fetch(`${API}/tracker`, { method: "POST",
         headers: { "Content-Type": "application/json" },
-
         body: JSON.stringify({ scheme_id, status: value }) });
+
       load(await r.json());
     } catch { alert("Could not save"); }
   };
 
-  // reads the letter exactly as it is shown on screen (English or Tamil)
-  const speak = () => {
-    const text = letter.current ? letter.current.innerText : "";
-    const lang = localStorage.getItem("lang") === "ta" ? "ta-IN" : "en-IN";
-    const voices = speechSynthesis.getVoices();
-    if (lang === "ta-IN" && voices.length > 0 &&
-        !voices.some((v) => v.lang.toLowerCase().startsWith("ta"))) {
-      return alert("No Tamil voice found in this browser. Try Microsoft Edge.");
-    }
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+  const draft = `To the concerned officer,\n\nI, ${name || "________"}, wish to apply for the ${SCHEMES[scheme]}. I request you to consider my application.\n\nThank you.`;
 
-    u.lang = lang;
-    const voice = voices.find((v) => v.lang.replace("_", "-").toLowerCase() === lang.toLowerCase())
-      || voices.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
-    if (voice) u.voice = voice;
-    speechSynthesis.speak(u);
+  const speak = () => {
+    speechSynthesis.cancel();
+    speechSynthesis.speak(new SpeechSynthesisUtterance(draft));
   };
 
   const erase = async () => {
@@ -62,12 +49,10 @@ export default function Vault() {
     location.reload();
   };
 
-  const todo = DBT.filter((q) => !dbt[q]);
 
   return (
-
-    <section style={{ maxWidth: 500, margin: "auto", padding: 16 }}>
-      <button onClick={() => location.replace("https://www.google.com")}
+    <section style={{ maxWidth: 500, margin: "auto", padding: 16, fontFamily: "sans-serif" }}>
+      <button onClick={quickExit}
         style={{ position: "fixed", top: 10, right: 10 }}>Quick Exit</button>
 
       <h2>Application tracker</h2>
@@ -80,40 +65,21 @@ export default function Vault() {
       ))}
 
       <h2>DBT readiness (self-check)</h2>
+
       {DBT.map((q) => (
         <p key={q}><label><input type="checkbox" checked={!!dbt[q]}
-
           onChange={() => setDbt({ ...dbt, [q]: !dbt[q] })} /> {q}</label></p>
       ))}
-      {todo.length === 0 ? (
-        <p>You appear ready</p>
-      ) : (
-        <>
-          <p><span>Still to do:</span> {todo.map((q, i) => (
-            <span key={q}>{i > 0 && ", "}{q}</span>
-          ))}</p>
-          <p>Next step: visit your nearest bank branch and ask them to link your Aadhaar and mobile number to your account. Take your Aadhaar and passbook with you.</p>
-        </>
-      )}
+      <p>{DBT.every((q) => dbt[q]) ? "You appear ready" : "Still to do: " + DBT.filter((q) => !dbt[q]).join(", ")}</p>
 
       <h2>Application assistant</h2>
       <p><input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />{" "}
         <select value={scheme} onChange={(e) => setScheme(e.target.value)}>
-
           {Object.entries(SCHEMES).map(([id, t]) => <option key={id} value={id}>{t}</option>)}
         </select></p>
-      <div ref={letter} style={{ background: "#fdf4f7", padding: 12, borderRadius: 8 }}>
-        <p>To the concerned officer,</p>
-        <p>Scheme applied for: <span>{SCHEMES[scheme]}</span></p>
-        <p>I wish to apply for the scheme named above. I request you to consider my application.</p>
-        <p>Thank you.</p>
-        <p>Yours sincerely,</p>
-        <p><span translate="no">{name || "________"}</span></p>
-      </div>
-      <p>
-        <button onClick={speak}>Read aloud</button>{" "}
-        <button onClick={erase}>Delete my data</button>
-      </p>
+      <pre style={{ whiteSpace: "pre-wrap" }}>{draft}</pre>
+      <button onClick={speak}>Read aloud</button>{" "}
+      <button onClick={erase}>Delete my data</button>
     </section>
   );
 
